@@ -9,6 +9,9 @@ date: 2026-12-12 17:00:00 +0000
 record it: cached tokens counted twice, thinking tokens missing from output, and tool-use tokens
 that vanish or switch sides.*
 
+*Update, 15 December: the thinking-token fix (#2) has been merged into OpenTelemetry, and a fix
+for the OpenTelemetry part of #3 is in review. The status lines below are current as of that date.*
+
 If you track what your agent costs, you probably don't read token counts from Google's usage
 object. You read them from traces: an instrumentation library turns every model call into a
 span with `input_tokens` and `output_tokens`, and a dashboard multiplies them by a price.
@@ -91,8 +94,10 @@ The same instrumentation already does the right thing on `generate_content`: the
 model reported 184 output tokens on the span, 24 of answer plus 160 of thinking. Only the
 Interactions path reads `total_output_tokens` alone.
 
-**Status:** still on `main` as of 12 December. Reported in
-[opentelemetry-python-genai#1241](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1241).
+**Status:** reported in
+[opentelemetry-python-genai#1241](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1241);
+my fix, [opentelemetry-python-genai#1243](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1243),
+was merged on 15 December and will ship in the next release.
 
 ## 3. Tool-use tokens: missing, or on the wrong side
 
@@ -124,7 +129,9 @@ obvious bug, and the answer matters for cost: output tokens usually cost several
 than input tokens.
 
 **Status:** OpenTelemetry: reported in
-[opentelemetry-python-genai#1242](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1242). OpenInference: not changed; I
+[opentelemetry-python-genai#1242](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1242);
+another contributor's fix, [opentelemetry-python-genai#1244](https://github.com/open-telemetry/opentelemetry-python-genai/pull/1244),
+is in review. OpenInference: not changed; I
 plan to ask the maintainers which side they want before sending anything.
 
 ## 4. Thinking tokens with no breakdown
@@ -175,8 +182,8 @@ measured or translated.
 These are a handful of calls on two models and one SDK version, in December 2026. The
 differences are exact, not statistical, but which ones show up depends on the model and the
 tool: a `google_search` call on `gemini-3.1-flash-lite` reported no tool-use tokens at all.
-Instrumentations change quickly; two of the four issues above are already fixed or have a fix
-open. Check the version you run rather than taking these tables as current.
+Instrumentations change quickly; by 15 December every issue above except the OpenInference
+side of #3 was fixed or had a fix in review. Check the version you run rather than taking these tables as current.
 
 I maintain [JourneyGraph](https://github.com/GermanGerken/journeygraph), an open-source tool
 that compares agent runs from their traces, which is why token counts on spans matter to me:
