@@ -77,12 +77,16 @@ assumption: a fixture where total = input + cached + output.
 `gemini-3.8-flash`, no tools, a one-line question that made the model think first.
 OpenTelemetry GenAI, Interactions API:
 
+<div style="overflow-x: auto" markdown="1">
+
 | | SDK usage | Span |
 |---|---|---|
 | Input tokens | 17 | 17 |
 | Output tokens | 28 | **28** |
 | Thought tokens | 222 | 222 (`gen_ai.usage.reasoning.output_tokens`) |
 | Total | 267 | |
+
+</div>
 
 The span records the 222 thinking tokens, but in a separate attribute, and leaves them out of
 `gen_ai.usage.output_tokens`. The semantic conventions say output tokens SHOULD include
@@ -108,20 +112,28 @@ them as tokens present in tool-use prompts, that is, input the model reads.
 
 OpenTelemetry GenAI, `gemini-3.1-flash-lite`, one call per API:
 
+<div style="overflow-x: auto" markdown="1">
+
 | | `generate_content` | `interactions.create` |
 |---|---|---|
 | SDK: input / output / tool-use / total | 14 / 327 / 420 / 761 | 14 / 326 / 420 / 760 |
 | Span: input / output | 14 / 327 | 14 / 326 |
+
+</div>
 
 Neither field is read anywhere in the instrumentation. On these calls 420 of 761 tokens, 55%,
 were not on the span at all.
 
 OpenInference does count them, but not consistently. On a similar `code_execution` call:
 
+<div style="overflow-x: auto" markdown="1">
+
 | | `generate_content` span | `interactions.create` span |
 |---|---|---|
 | Prompt | 434 (14 + 420 tool-use) | 14 |
 | Completion | 341 | 726 (320 + 406 tool-use) |
+
+</div>
 
 The same kind of token is input on one API and output on the other. A test in the code base
 names the Interactions behaviour as intended, so this is a design question rather than an
@@ -151,12 +163,16 @@ None of these is a careless bug. Each comes from the same thing: Gemini's usage 
 mean the same thing across its two APIs, and each instrumentation has to translate them into
 one schema.
 
+<div style="overflow-x: auto" markdown="1">
+
 | Question | `generate_content` | `interactions.create` |
 |---|---|---|
 | Does the input count include cached tokens? | Yes (`prompt_token_count`) | Yes (`total_input_tokens`) |
 | Does the output count include thinking? | No (`candidates_token_count`) | No (`total_output_tokens`) |
 | Where are tool-use tokens? | `tool_use_prompt_token_count` | `total_tool_use_tokens` |
 | What adds up to the total? | input + output + thinking + tool-use | input + output + thinking + tool-use |
+
+</div>
 
 Every row is a place where a reasonable reading of a field name gives the wrong sum. "Total
 input" sounds like it excludes the cache, so code adds the cache. "Output" sounds like

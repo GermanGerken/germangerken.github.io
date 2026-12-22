@@ -40,12 +40,16 @@ The first idea everyone has: when the agent says it is done, ask it to check eve
 against the task before it may stop. I ran Gemini 4 Hydrogen on three tasks with this
 completion gate off and on.
 
+<div style="overflow-x: auto" markdown="1">
+
 | Task | Score off → on | Cost off → on | Model calls off → on |
 |---|---|---|---|
 | wind-diaphragm-shear | 0.267 → 0.251 | $3.37 → $3.22 | 75 → 96 |
 | heat-rejection-life-cycle-cost | 0.679 → 0.679 | $4.49 → $4.95 | 149 → 142 |
 | mv-conveyance-study | 0.296 → 0.313 | $5.18 → $8.96 | 109 → 201 |
 | **Mean / total** | **0.414 → 0.414** | **$13.04 → $17.13 (+31%)** | |
+
+</div>
 
 Same mean score, 31% more cost. The obvious reading: the gate costs a third more and buys
 nothing. I believed that reading until I looked at the telemetry.
@@ -81,10 +85,14 @@ Long tasks fill the context, so compacting it early looks like an easy saving: s
 history at 80,000 tokens instead of letting a 1M-token window fill. With Gemini 3.8 Flash, one
 run per arm:
 
+<div style="overflow-x: auto" markdown="1">
+
 | Task | Tool calls, no compaction → 80k | Score | Input served from cache |
 |---|---|---|---|
 | wind-diaphragm-shear | 105 → 265 (2.5×) | 0.157 → 0.135 | 97% → 84% |
 | heat-rejection-life-cycle-cost | 170 → 693, stopped after 96 min | 0.379 → none | 98% → 85% |
+
+</div>
 
 On the first task, total input barely changed (13.1M → 12.3M tokens). The uncached part grew
 five-fold (0.38M → 1.98M), and the cost rose 2.3×, from $2.24 to $5.10. A summary replaces the
