@@ -45,12 +45,16 @@ collects a snapshot of the environment and adds it to the first prompt. Both sub
 Opus 4.6. That makes them a good example of the everyday question: is the new version better than the old
 one?
 
+<div style="overflow-x: auto" markdown="1">
+
 | Metric | Terminus-KIRA | Meta-Harness | Estimated change | 95% interval | Verdict |
 |---|---:|---:|---:|---:|---|
 | Success | 74.7% | 76.4% | +1.7 points | −3.5 to +6.9 points | can't tell |
 | Cost per attempt | $1.62 | $2.06 | +9.7% | −0.1% to +20% | can't tell |
 | Agent time | 761 s | 565 s | −31% | −35% to −27% | shorter |
 | Tokens | 1.53M | 2.33M | +27% | +12% to +45% | higher |
+
+</div>
 
 The first two columns are averages over the tasks. For cost, time, and tokens, the estimated change is
 that of a *typical* task, so it is not the ratio of the two averages. Average cost grew by 27%, but for a
